@@ -323,6 +323,9 @@ const LADDERS={economy:ECONOMY,fragment:FRAGMENT,gem:GEM};
 // so shift currency down one rung from C onward. B keeps FilterBlade's B color, since
 // the shifted B (C color) reads almost identically to the shifted C (D color).
 // Result: poe2filter D -> FilterBlade E. Only applied when the align flag is on.
+// Intentional: E -> F also applies to *Show* blocks, so poe2filter's lowest shown tier
+// (e.g. Transmutation/Augmentation/Wisdom in campaign exports) gets the dim F look while
+// staying visible. Visibility never changes; this is a design choice, not a bug.
 const ECON_ALIGN={S:"S",A:"A",B:"B",C:"D",D:"E",E:"F",F:"F"};
 const SECTION_PALETTE={
   "Currency":"economy","Abyssal Eyes":"economy","Alloys":"economy","Ancient Augments":"economy",
@@ -359,7 +362,9 @@ const CHANCE={
 // game's rarity colour (rare=yellow, magic=blue, normal=white) and we only reframe the
 // border/chip/icon/beam/sound. Crafting bases are Normal (white) bases, so those get a
 // white text. Hide blocks (hide-remaining, hidden-*, leveling flask/charm hides) are
-// intentionally left out so their visibility is exactly what poe2filter set.
+// intentionally left out so their visibility is exactly what poe2filter set. The same
+// goes for *Show* blocks whose id says hidden/vendoring (e.g. gear-hidden-vendoring-rares):
+// poe2filter draws those faded on purpose ("junk, but sellable"), so we keep its look.
 // Values below are lifted straight from the FilterBlade 0.5 sample, so the colours,
 // icons, beams and fonts are FilterBlade's own — not invented. The tiers are:
 //   EXOTIC     — FilterBlade's "exotics_btier" look (cyan 0 240 190 + Blue Diamond +
@@ -422,8 +427,12 @@ const EQUIP_ID={
 };
 // Resolve an equipment block -> style, or null. Safety net (like the poe1 tool) so any
 // *shown* gear/jewellery/jewel/flask/charm block we didn't hardcode still gets a match.
+// Faded "vendoring" blocks are shown but meant to look like junk: neither the theme nor
+// the minimum font size touches them.
+const FADED_RE=/(^|-)hidden(-|$)|vendoring/;
 function equipStyle(bid,decl){
   const baseId=bid.split("/")[0];
+  if(FADED_RE.test(baseId)) return null;
   if(baseId in EQUIP_ID) return EQUIP[EQUIP_ID[baseId]];
   if(decl==="Show"){
     if(/^flasks-|^charms-/.test(baseId)) return EQUIP.FLASK;
@@ -577,7 +586,7 @@ function process(text,facets,groups,alignEcon,floor){
     // Floor first, theme second: a FilterBlade tier size always overwrites the
     // floor, so muted tiers keep their smaller size and the floor only ever
     // fills in blocks the theme leaves alone.
-    if(floor&&dm[1]==="Show"){const r=applyFloor(nb,indent,floor);nb=r.body;raised=r.changed;}
+    if(floor&&dm[1]==="Show"&&!FADED_RE.test(bid)){const r=applyFloor(nb,indent,floor);nb=r.body;raised=r.changed;}
     const style=resolveStyle(section,name,bid,dm[1],groups,alignEcon,log);
     if(style){
       nb=applyStyle(nb,indent,style,facets); themed++;
