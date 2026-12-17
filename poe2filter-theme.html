@@ -392,6 +392,10 @@ const EQUIP={
   JEWEL_TOP:{font:"42",text:AMBER,           border:AMBER,       bg:"75 75 0 255",  icon:"1 White Diamond",  beam:"Yellow",sound:"2 300"},
   JEWEL:   {font:"40",text:null,             border:null,        bg:"20 20 0 255",  icon:"1 White Diamond",  beam:"Yellow",sound:null},
   FLASK:   {font:"40",text:null,             border:AMBER,       bg:"10 60 40 255", icon:null,               beam:null,    sound:null},
+  // Campaign normal/magic gear: FilterBlade's leveling decorator only enlarges the text.
+  LEVEL:   {font:"38",text:null,             border:null,        bg:null,           icon:null,               beam:null,    sound:null},
+  // Salvage gear (quality/sockets): FilterBlade's grey border, no background.
+  SALVAGE: {font:"40",text:null,             border:"180 180 180",bg:null,          icon:null,               beam:null,    sound:null},
 };
 // poe2filter equipment block id (suffix stripped) -> EQUIP tier. Only Show blocks listed.
 // Note: poe2filter and FilterBlade bucket gear by different rules, so tier assignment is a
@@ -435,6 +439,10 @@ function equipStyle(bid,decl){
   if(FADED_RE.test(baseId)) return null;
   if(baseId in EQUIP_ID) return EQUIP[EQUIP_ID[baseId]];
   if(decl==="Show"){
+    // Campaign gear: the tag names the rarity. A tag naming both (magic-rare-boots) is a
+    // broad catch-all, so it gets the lighter normal/magic look.
+    if(/^gear-leveling-/.test(baseId))   return /rare/.test(baseId)&&!/magic/.test(baseId)?EQUIP.RARE:EQUIP.LEVEL;
+    if(/^gear-salvaging-/.test(baseId))  return EQUIP.SALVAGE;
     if(/^flasks-|^charms-/.test(baseId)) return EQUIP.FLASK;
     if(/^jewels-/.test(baseId))          return /rare/.test(baseId)?EQUIP.RARE_TOP:EQUIP.MAGIC;
     if(/^jewellery-/.test(baseId))       return /base/.test(baseId)?EQUIP.CRAFT:(/special|anoint/.test(baseId)?EQUIP.EXOTIC:EQUIP.JEWEL);
