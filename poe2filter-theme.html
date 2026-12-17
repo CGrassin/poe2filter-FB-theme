@@ -282,7 +282,7 @@
     <div id="preview"></div>
   </div>
 
-  <p class="foot">Runs in your browser, your filter is not uploaded. Last updated on 12.07.2026.
+  <p class="foot">Runs in your browser, your filter is not uploaded. Updated for Path of Exile 2 1.0 on 17.12.2026.
     Made by <a href="https://charlesgrassin.com" target="_blank" rel="noopener">Charles Grassin</a>.</p>
   <p class="foot">Built on the work of <a href="https://poe2filter.com" target="_blank" rel="noopener">poe2filter</a> and <a href="https://www.filterblade.xyz" target="_blank" rel="noopener">FilterBlade</a> (by <a href="https://github.com/NeverSinkDev" target="_blank" rel="noopener">NeverSink</a>); huge thanks to their developers.</p>
   <p class="foot">Open source, <a class="gh" href="https://github.com/CGrassin/poe2filter-FB-theme" target="_blank" rel="noopener">view on GitHub</a>.</p>
@@ -494,17 +494,22 @@ function applyStyle(body,indent,style,facets){
   for(const ln of body){const m=ln.match(/^\s*([A-Za-z]+)\b/);const kw=m?m[1]:null;
     if(kw&&KW_SET.has(kw))existing[kw]=kept.length;kept.push(ln);}
   const remove=new Set();
+  // touched: the style actually wrote or removed a line (false when every facet is off),
+  // so the "repainted N" count only counts rules the theme really changed.
+  let touched=false;
   for(const [fk,value] of Object.entries(style)){
     if(!facets.has(FACET_KEYS[fk]))continue;
     const kw=KEYWORD[fk];
     if(value===null){
       if(KEEP_ALERTS.has(style)&&ALERT_FACETS.has(fk))continue;
-      if(kw in existing)remove.add(existing[kw]);continue;
+      if(kw in existing){remove.add(existing[kw]);touched=true;}
+      continue;
     }
     const nl=indent+kw+" "+value;
     if(kw in existing)kept[existing[kw]]=nl;else kept.push(nl);
+    touched=true;
   }
-  return kept.filter((_,i)=>!remove.has(i));
+  return {lines:kept.filter((_,i)=>!remove.has(i)),touched};
 }
 /* ---- minimum font size ----
    poe2filter writes SetFontSize on most of its shown blocks, but anything it
@@ -611,7 +616,8 @@ function process(text,facets,groups,alignEcon,floor){
     if(floor&&dm[1]==="Show"&&!FADED_RE.test(bid)){const r=applyFloor(nb,indent,floor);nb=r.body;raised=r.changed;}
     const style=resolveStyle(section,name,bid,dm[1],groups,alignEcon,log);
     if(style){
-      nb=applyStyle(nb,indent,style,facets); themed++;
+      const r=applyStyle(nb,indent,style,facets);nb=r.lines;
+      if(r.touched)themed++;
       // The theme just set its own size, so the floor didn't decide this one.
       if(style.font&&facets.has("font"))raised=false;
     }
@@ -656,6 +662,8 @@ const groupState=new Set(PV.map(g=>g.key)); // all on
 let loadedText=null, loadedName=null;
 
 const $=s=>document.querySelector(s);
+// File names are user-controlled: escape them before they go into innerHTML.
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const drop=$("#drop"), fileInput=$("#file"), go=$("#go"), status=$("#status");
 
 // build toggles
@@ -817,7 +825,7 @@ function setLoaded(name,size){
   loadedName=name;
   drop.classList.add("loaded");
   drop.innerHTML=`<span class="file-glyph">◆</span>
-    <span class="file-meta"><span class="file-name">${name}</span>
+    <span class="file-meta"><span class="file-name">${esc(name)}</span>
     <span class="file-sub">${(size/1024).toFixed(1)} KB loaded</span></span>
     <button class="relink" type="button">Change</button>`;
   drop.querySelector(".relink").addEventListener("click",e=>{e.stopPropagation();fileInput.click();});
@@ -852,7 +860,7 @@ go.addEventListener("click",()=>{
   document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
   const facetList=[...facetState].join(", ");
   status.className="status ok";
-  status.innerHTML=`Done — repainted <b>${res.themed}</b> of ${res.total} blocks. Downloaded as <b>${base}-filterblade.filter</b>.`
+  status.innerHTML=`Done — repainted <b>${res.themed}</b> of ${res.total} blocks. Downloaded as <b>${esc(base)}-filterblade.filter</b>.`
     +`<span class="note">Applied: ${facetList}.${alignEcon?" Currency tiers aligned to FilterBlade (C skipped).":""}`
     +(floor?` Minimum font size ${floor}: enlarged <b>${res.floored}</b> block(s), plus a catch-all for drops no rule matched.`:"")
     +(res.log.length?` ${res.log.length} block(s) had no tier and were left untouched.`:"")+`</span>`;
