@@ -824,6 +824,15 @@ function renderPreview(){
 renderPreview();
 
 /* ---- file handling ---- */
+// poe2filter writes a tag in brackets at the end of every rule name, e.g.
+// "Show # Gold Key (trial-gold-key)". FilterBlade and hand-written filters have none,
+// so a file with zero tagged rules isn't a poe2filter export: warn and change nothing.
+function countTagged(text){
+  let n=0;
+  for(const ln of stripSafetyNet(text).split("\n")){const m=DECL_RE.exec(ln);if(m&&m[3])n++;}
+  return n;
+}
+const NOT_POE2_MSG="<b style='color:var(--bad)'>This doesn’t look like a poe2filter.com filter.</b> None of its rules carry poe2filter’s tags, so the tool won’t change it. Export your filter from poe2filter.com and load that file.";
 function setLoaded(name,size){
   loadedName=name;
   drop.classList.add("loaded");
@@ -834,6 +843,7 @@ function setLoaded(name,size){
   drop.querySelector(".relink").addEventListener("click",e=>{e.stopPropagation();fileInput.click();});
   go.disabled=false;
   status.className="status";status.textContent="Ready. Choose what to repaint, then apply.";
+  if(!countTagged(loadedText))status.innerHTML=NOT_POE2_MSG;
 }
 function readFile(file){
   if(!file)return;
@@ -852,6 +862,7 @@ drop.addEventListener("drop",e=>{const f=e.dataTransfer.files[0];if(f)readFile(f
 /* ---- apply & download ---- */
 go.addEventListener("click",()=>{
   if(loadedText==null)return;
+  if(!countTagged(loadedText)){status.className="status";status.innerHTML=NOT_POE2_MSG;return;}
   const floor=floorOn?floorSize:null;
   if(!floor&&groupState.size===0){status.className="status";status.innerHTML="<b style='color:var(--bad)'>No categories selected.</b> Turn on at least one category to repaint.";return;}
   if(!floor&&facetState.size===0){status.className="status";status.innerHTML="<b style='color:var(--bad)'>Nothing to copy.</b> Open Advanced and turn on at least one part of the look.";return;}
