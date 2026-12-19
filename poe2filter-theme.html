@@ -371,8 +371,15 @@ const CHANCE={
 // Values below are lifted straight from the FilterBlade 0.5 sample, so the colours,
 // icons, beams and fonts are FilterBlade's own — not invented. The tiers are:
 //   EXOTIC     — FilterBlade's "exotics_btier" look (cyan 0 240 190 + Blue Diamond +
-//                dark-green bg). FilterBlade reserves this for genuinely special items
-//                (timeless/corrupted-mod jewels, special bases, anointed), so we do too.
+//                dark-green bg). FilterBlade uses it for genuinely special items
+//                (special bases, anointed) and for tier-5 unidentified rares.
+//   EXOTIC_C   — FilterBlade's lighter cyan look (cyan text, Blue beam, medium Blue
+//                Diamond, no chip): tier-5 unidentified magic items, tier-4 magic on
+//                good bases (FB ut->magic anyremaining5gear / gear4a).
+//   Top unidentified/favourite tiers are matched by exact tag. Their numbers are fixed
+//   (t5; favourite magic t4). Only the lower rules carry the player's minimum-tier
+//   setting in their number, and those keep the plain look, so no ranking is needed.
+//   "low-tier"/"lower-tier" tags are weaker bases and are never highlighted.
 //   CRAFT_TOP  — top economy crafting base: white text, pink border, dark-red bg,
 //                Red Diamond, Red beam, sound 1. (FB "group1t1")
 //   CRAFT      — lesser crafting base: pink border, 20 20 0 bg, Yellow Diamond. (FB t2)
@@ -387,6 +394,7 @@ const CHANCE={
 const EXOTIC="0 240 190 255", AMBER="245 175 0 255", PINK="255 127 127 255";
 const EQUIP={
   EXOTIC:  {font:"42",text:EXOTIC,           border:EXOTIC,      bg:"0 75 30 255",  icon:"0 Blue Diamond",  beam:"Blue",  sound:"3 300"},
+  EXOTIC_C:{font:"40",text:EXOTIC,           border:null,        bg:null,           icon:"1 Blue Diamond",  beam:"Blue",  sound:"3 300"},
   CRAFT_TOP:{font:"45",text:"255 255 255 255",border:PINK,       bg:"65 0 0 255",   icon:"0 Red Diamond",   beam:"Red",   sound:"1 300"},
   CRAFT:   {font:"40",text:null,             border:PINK,        bg:"20 20 0 255",  icon:"1 Yellow Diamond", beam:"Yellow",sound:"3 300"},
   RARE_TOP:{font:"42",text:AMBER,            border:AMBER,       bg:"20 20 0 255",  icon:"1 Yellow Diamond", beam:"Yellow",sound:"2 300"},
@@ -416,19 +424,19 @@ const EQUIP_ID={
   // exotic / special-mod gear & jewellery -> FB exotic look
   "gear-special-gear":"EXOTIC","jewellery-anointed-amulets":"EXOTIC",
   "jewellery-special-excellent":"EXOTIC","jewellery-special-good":"EXOTIC","jewellery-special-other":"EXOTIC",
-  // rare "my build" gear -> FB rare look (amber for the top tier)
-  "gear-my-rare-t5":"RARE_TOP","gear-my-rare-t3":"RARE","gear-my-lower-tier-rare-t4":"RARE","gear-my-excellent-ilevel":"RARE","gear-my-good-ilevel":"RARE",
+  // rare "my build" gear -> tier 5 gets FB's exotic look, the rest the plain rare look
+  "gear-my-rare-t5":"EXOTIC","gear-my-rare-t3":"RARE","gear-my-lower-tier-rare-t4":"RARE","gear-my-excellent-ilevel":"RARE","gear-my-good-ilevel":"RARE",
   // magic / normal "my build" gear -> FB flat highlighted backdrop, rarity colour kept
-  "gear-my-magic-t4":"MAGIC","gear-my-magic-t2":"MAGIC","gear-my-lower-tier-magic-t3":"MAGIC",
+  "gear-my-magic-t4":"EXOTIC_C","gear-my-magic-t2":"MAGIC","gear-my-lower-tier-magic-t3":"MAGIC",
   "gear-my-regular-magic":"MAGIC","gear-my-regular-normal":"MAGIC",
-  // unidentified-tier gear -> rare/magic backdrop
-  "gear-unidentified-tier-magic-t5":"RARE","gear-unidentified-tier-magic-t3":"MAGIC","gear-unidentified-tier-low-tier-magic-t4":"MAGIC",
+  // unidentified-tier gear -> tier 5 gets FB's exotic (rare) / lighter cyan (magic) look
+  "gear-unidentified-tier-rare-t5":"EXOTIC","gear-unidentified-tier-magic-t5":"EXOTIC_C","gear-unidentified-tier-magic-t3":"MAGIC","gear-unidentified-tier-low-tier-magic-t4":"MAGIC",
   // rare jewellery -> FB yellow-bg jewellery look
   "jewellery-my-rare-t4":"JEWEL_TOP","jewellery-my-rare-t2":"JEWEL","jewellery-my-regular-rare":"JEWEL",
   "jewellery-my-magic-t4":"JEWEL","jewellery-my-magic-t3":"JEWEL","jewellery-my-excellent-ilevel":"JEWEL","jewellery-my-good-ilevel":"JEWEL",
   "jewellery-my-regular-magic":"MAGIC","jewellery-my-regular-normal":"MAGIC",
-  "jewellery-unidentified-tier-rare-t5":"JEWEL_TOP","jewellery-unidentified-tier-rare-t3":"JEWEL",
-  "jewellery-unidentified-tier-magic-t5":"JEWEL","jewellery-unidentified-tier-magic-t2":"MAGIC",
+  "jewellery-unidentified-tier-rare-t5":"EXOTIC","jewellery-unidentified-tier-rare-t3":"JEWEL",
+  "jewellery-unidentified-tier-magic-t5":"EXOTIC_C","jewellery-unidentified-tier-magic-t2":"MAGIC",
   // jewels -> FilterBlade's own jewel looks (yellow on olive / blue on purple)
   "jewels-my-rare":"JEWEL_RARE","jewels-my-magic":"JEWEL_MAGIC",
   // flasks & charms -> FB amber-border / dark-green look
@@ -663,7 +671,7 @@ const PV=[
   {key:"quest",   label:"Quest items", chips:[["Quest item",QUEST.ANY]]},
   {key:"chance",  label:"Chance bases (white bases worth chancing)", chips:[["Wanted",CHANCE.SEARCHING],["Potential",CHANCE.POTENTIAL]]},
   {key:"equipment",label:"Equipment (gear, jewellery, jewels, flasks & charms)",
-   chips:[["Exotic / special",EQUIP.EXOTIC],["Top craft base",EQUIP.CRAFT_TOP],["Craft base",EQUIP.CRAFT],["Top rare",EQUIP.RARE_TOP],["Rare jewellery",EQUIP.JEWEL_TOP],["Rare jewel",EQUIP.JEWEL_RARE],["Magic jewel",EQUIP.JEWEL_MAGIC],["Flask / charm",EQUIP.FLASK]]},
+   chips:[["Exotic / top unidentified rare",EQUIP.EXOTIC],["Top unidentified magic",EQUIP.EXOTIC_C],["Top craft base",EQUIP.CRAFT_TOP],["Craft base",EQUIP.CRAFT],["Rare jewellery",EQUIP.JEWEL_TOP],["Rare jewel",EQUIP.JEWEL_RARE],["Magic jewel",EQUIP.JEWEL_MAGIC],["Flask / charm",EQUIP.FLASK]]},
 ];
 const groupState=new Set(PV.map(g=>g.key)); // all on
 
