@@ -463,7 +463,8 @@ function equipStyle(bid,decl){
 // "apex" bucket, so the top shown bucket (excellent) maps to T2. RESTEX is FilterBlade's
 // pink/cyan "unknown item, update your filter" alarm (its utility_unknownitem rule), so it
 // goes on poe2filter's unknown-unique catch-all. BOSS is FilterBlade's t3boss look, used
-// for poe2filter's restricted (boss-only) uniques. uniques-hide-remaining is left untouched.
+// for poe2filter's restricted (boss-only) uniques. HIDEABLE is FilterBlade's low-value
+// unique look (its "hideable" tier), also used for poe2filter's low-value uniques.
 const UNIQ={
   T2:      {font:"45",text:"255 255 255 255",border:"255 255 255 255",bg:"188 96 37 255", icon:"0 Yellow Star",  beam:"Red",   sound:"1 300"},
   SPECIAL: {font:"42",text:"0 0 0 255",      border:"0 240 190 255", bg:"188 96 37 255", icon:"0 Purple Star",  beam:"Purple",sound:"3 300"},
@@ -477,8 +478,12 @@ const UNIQ_ID={
   "uniques-good":"T3","uniques-vaal":"T3","uniques-potential":"T3",
   "uniques-vaal-mod":"SPECIAL","uniques-exceptional":"SPECIAL",
   "uniques-restricted":"BOSS","uniques-small":"HIDEABLE",
-  // "uniques-hide-remaining" intentionally omitted — left exactly as poe2filter set it.
+  // Low-value uniques: "uniques-other" in campaign exports, "uniques-hide-remaining" in
+  // endgame ones. Despite its name the latter is a Show rule unless the player hides
+  // remaining uniques, so both are styled only when shown (see UNIQ_SHOW_ONLY).
+  "uniques-other":"HIDEABLE","uniques-hide-remaining":"HIDEABLE",
 };
+const UNIQ_SHOW_ONLY=new Set(["uniques-other","uniques-hide-remaining"]);
 const TIER_ORDER=["S","A","B","C","D","E","F"];
 const FACET_KEYS={text:"color",border:"color",bg:"color",icon:"icon",font:"font",beam:"beam",sound:"sound"};
 const KEYWORD={text:"SetTextColor",border:"SetBorderColor",bg:"SetBackgroundColor",icon:"MinimapIcon",font:"SetFontSize",beam:"PlayEffect",sound:"PlayAlertSound"};
@@ -576,7 +581,7 @@ function stripSafetyNet(text){
 
 // Resolve a block -> its FilterBlade style object, or null. Groups gate each family.
 function resolveStyle(section,name,bid,decl,groups,alignEcon,log){
-  if(groups.has("uniques") && bid in UNIQ_ID) return UNIQ[UNIQ_ID[bid]];
+  if(groups.has("uniques") && bid in UNIQ_ID && (decl==="Show"||!UNIQ_SHOW_ONLY.has(bid))) return UNIQ[UNIQ_ID[bid]];
   if(groups.has("equipment")){const es=equipStyle(bid,decl);if(es)return es;}
   let palette=null,rung=null;
   if(bid in SPECIAL){[palette,rung]=SPECIAL[bid];}
@@ -652,7 +657,7 @@ const PV=[
   {key:"economy", label:"Currency, omens, essences, runes — most items (recommended)", pal:"economy"},
   {key:"fragment",label:"Fragments, tablets & keys", pal:"fragment"},
   {key:"gem",     label:"Uncut gems", pal:"gem"},
-  {key:"uniques", label:"Uniques", chips:[["Excellent",UNIQ.T2],["Special / vaal-mod",UNIQ.SPECIAL],["Good / corrupted",UNIQ.T3],["Restricted (boss)",UNIQ.BOSS],["Disenchant",UNIQ.HIDEABLE],["Unknown",UNIQ.RESTEX]]},
+  {key:"uniques", label:"Uniques", chips:[["Excellent",UNIQ.T2],["Special / vaal-mod",UNIQ.SPECIAL],["Good / corrupted",UNIQ.T3],["Restricted (boss)",UNIQ.BOSS],["Low value / disenchant",UNIQ.HIDEABLE],["Unknown",UNIQ.RESTEX]]},
   {key:"waystone",label:"Waystones", chips:[["Rare",WAYSTONE.RARE],["Other",WAYSTONE.OTHER]]},
   {key:"relic",   label:"Trial relics", chips:[["Relic",RELIC.ANY]]},
   {key:"quest",   label:"Quest items", chips:[["Quest item",QUEST.ANY]]},
