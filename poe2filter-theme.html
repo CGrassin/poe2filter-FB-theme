@@ -347,7 +347,7 @@ const SPECIAL={
 };
 const WAYSTONE={
   RARE: {font:"42",text:"0 0 0 255",      bg:"235 235 235 255",icon:"1 Red Square",  beam:"Yellow",    sound:"5 300"},
-  OTHER:{font:"40",text:"255 255 255 255",bg:"20 20 0 255",    icon:"1 White Square",beam:"White Temp",sound:"4 300"},
+  OTHER:{font:"40",text:"255 255 255 255",bg:"20 20 0 255",    icon:"2 White Square",beam:"White Temp",sound:"4 300"},
 };
 const RELIC={ANY:{font:"40",text:"0 240 190 255",border:null,bg:null,icon:null,beam:"Blue Temp",sound:"3 300"}};
 // FilterBlade's quest-item rule (questlikeexception/questitems): green text, no chip.
@@ -363,8 +363,8 @@ const CHANCE={
 // poe2 gear/jewellery use the Kite minimap shape, so we keep Kite here. Most gear
 // blocks show rare/magic/normal items and set no text colour, so text:null keeps the
 // game's rarity colour (rare=yellow, magic=blue, normal=white) and we only reframe the
-// border/chip/icon/beam/sound. Crafting bases are Normal (white) bases, so those get a
-// white text. Hide blocks (hide-remaining, hidden-*, leveling flask/charm hides) are
+// border/chip/icon/beam/sound. Lesser crafting bases keep the game's own Normal text
+// colour, as in FilterBlade. Hide blocks (hide-remaining, hidden-*, leveling flask/charm hides) are
 // intentionally left out so their visibility is exactly what poe2filter set. The same
 // goes for *Show* blocks whose id says hidden/vendoring (e.g. gear-hidden-vendoring-rares):
 // poe2filter draws those faded on purpose ("junk, but sellable"), so we keep its look.
@@ -388,7 +388,7 @@ const EXOTIC="0 240 190 255", AMBER="245 175 0 255", PINK="255 127 127 255";
 const EQUIP={
   EXOTIC:  {font:"42",text:EXOTIC,           border:EXOTIC,      bg:"0 75 30 255",  icon:"0 Blue Diamond",  beam:"Blue",  sound:"3 300"},
   CRAFT_TOP:{font:"45",text:"255 255 255 255",border:PINK,       bg:"65 0 0 255",   icon:"0 Red Diamond",   beam:"Red",   sound:"1 300"},
-  CRAFT:   {font:"40",text:"255 255 255 255",border:PINK,        bg:"20 20 0 255",  icon:"1 Yellow Diamond", beam:"Yellow",sound:"3 300"},
+  CRAFT:   {font:"40",text:null,             border:PINK,        bg:"20 20 0 255",  icon:"1 Yellow Diamond", beam:"Yellow",sound:"3 300"},
   RARE_TOP:{font:"42",text:AMBER,            border:AMBER,       bg:"20 20 0 255",  icon:"1 Yellow Diamond", beam:"Yellow",sound:"2 300"},
   RARE:    {font:"40",text:null,             border:null,        bg:"20 20 0 255",  icon:null,               beam:null,    sound:null},
   MAGIC:   {font:"40",text:null,             border:null,        bg:"20 20 0 255",  icon:null,               beam:null,    sound:null},
@@ -397,6 +397,9 @@ const EQUIP={
   FLASK:   {font:"40",text:null,             border:AMBER,       bg:"10 60 40 255", icon:null,               beam:null,    sound:null},
   // Campaign normal/magic gear: FilterBlade's leveling decorator only enlarges the text.
   LEVEL:   {font:"38",text:null,             border:null,        bg:null,           icon:null,               beam:null,    sound:null},
+  // Favourite jewels: FilterBlade's jewels->generic anyrare / anymagic rules.
+  JEWEL_RARE: {font:"42",text:"220 220 0",   border:"220 220 0",  bg:"75 75 0",      icon:"1 Yellow Diamond", beam:"Yellow",sound:"2 300"},
+  JEWEL_MAGIC:{font:"42",text:"0 70 255 255",border:"0 70 255 255",bg:"30 0 70 255", icon:"1 Blue Diamond",   beam:"Blue",  sound:"2 300"},
   // Salvage gear (quality/sockets): FilterBlade's grey border, no background.
   SALVAGE: {font:"40",text:null,             border:"180 180 180",bg:null,          icon:null,               beam:null,    sound:null},
 };
@@ -426,8 +429,8 @@ const EQUIP_ID={
   "jewellery-my-regular-magic":"MAGIC","jewellery-my-regular-normal":"MAGIC",
   "jewellery-unidentified-tier-rare-t5":"JEWEL_TOP","jewellery-unidentified-tier-rare-t3":"JEWEL",
   "jewellery-unidentified-tier-magic-t5":"JEWEL","jewellery-unidentified-tier-magic-t2":"MAGIC",
-  // jewels -> plain rares get amber (FB gives them 220 220 0 / amber), magic subtle
-  "jewels-my-rare":"RARE_TOP","jewels-my-magic":"MAGIC",
+  // jewels -> FilterBlade's own jewel looks (yellow on olive / blue on purple)
+  "jewels-my-rare":"JEWEL_RARE","jewels-my-magic":"JEWEL_MAGIC",
   // flasks & charms -> FB amber-border / dark-green look
   "flasks-quality":"FLASK","charms-quality":"FLASK","charms-high-ilevel":"FLASK",
   "flasks-my-quality":"FLASK","flasks-my-ilevel":"FLASK","flasks-my-regular-magic":"FLASK",
@@ -655,7 +658,7 @@ const PV=[
   {key:"quest",   label:"Quest items", chips:[["Quest item",QUEST.ANY]]},
   {key:"chance",  label:"Chance bases (white bases worth chancing)", chips:[["Wanted",CHANCE.SEARCHING],["Potential",CHANCE.POTENTIAL]]},
   {key:"equipment",label:"Equipment (gear, jewellery, jewels, flasks & charms)",
-   chips:[["Exotic / special",EQUIP.EXOTIC],["Top craft base",EQUIP.CRAFT_TOP],["Craft base",EQUIP.CRAFT],["Top rare",EQUIP.RARE_TOP],["Rare jewellery",EQUIP.JEWEL_TOP],["Flask / charm",EQUIP.FLASK]]},
+   chips:[["Exotic / special",EQUIP.EXOTIC],["Top craft base",EQUIP.CRAFT_TOP],["Craft base",EQUIP.CRAFT],["Top rare",EQUIP.RARE_TOP],["Rare jewellery",EQUIP.JEWEL_TOP],["Rare jewel",EQUIP.JEWEL_RARE],["Magic jewel",EQUIP.JEWEL_MAGIC],["Flask / charm",EQUIP.FLASK]]},
 ];
 const groupState=new Set(PV.map(g=>g.key)); // all on
 
